@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+{% block title %}My Dashboard - CampusFeedback{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="flex justify-between items-center mb-8">
+        <h2>My Complaints</h2>
+        <a href="{{ url_for('submit_complaint') }}" class="btn btn-primary"><i class="fa-solid fa-plus"></i> Lodge New Complaint</a>
+    </div>
+
+    {% if complaints %}
+        <div class="grid md:grid-cols-2 gap-6">
+            {% for complaint in complaints %}
+            <div class="glass-card">
+                <div class="flex justify-between items-center mb-4">
+                    <span class="badge badge-{% if complaint.status == 'Pending' %}pending{% elif complaint.status == 'In Progress' %}progress{% else %}resolved{% endif %}">
+                        {{ complaint.status }}
+                    </span>
+                    <span style="font-size: 0.85rem; color: var(--text-muted);"><i class="fa-regular fa-clock"></i> {{ complaint.created_at.strftime('%Y-%m-%d %H:%M') }}</span>
+                </div>
+                <h3>{{ complaint.title }}</h3>
+                <p style="font-size: 0.95rem;">{{ complaint.description }}</p>
+                
+                <div class="mt-4 flex gap-4" style="font-size: 0.85rem; padding-top: 1rem; border-top: 1px solid rgba(0,0,0,0.05);">
+                    <div><strong>Category:</strong> {{ complaint.category }}</div>
+                    <div><strong>Priority:</strong> 
+                        <span class="badge badge-{{ complaint.priority|lower }}" style="font-size: 0.7rem; padding: 0.15rem 0.5rem;">
+                            {{ complaint.priority }}
+                        </span>
+                    </div>
+                </div>
+
+                {% if complaint.resolution_notes %}
+                <div class="mt-4" style="background: rgba(16, 185, 129, 0.1); padding: 1rem; border-radius: var(--radius-md); border-left: 3px solid var(--success);">
+                    <strong style="color: var(--success); font-size: 0.85rem; text-transform: uppercase;"><i class="fa-solid fa-check-circle"></i> Resolution Notes:</strong>
+                    <p style="margin: 0.5rem 0 0 0; font-size: 0.9rem; color: #064e3b;">{{ complaint.resolution_notes }}</p>
+                </div>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="glass text-center" style="padding: 4rem; border-radius: var(--radius-lg);">
+            <div style="font-size: 3rem; color: var(--text-muted); margin-bottom: 1rem;"><i class="fa-regular fa-folder-open"></i></div>
+            <h3>No Complaints Found</h3>
+            <p>You haven't submitted any complaints yet. Your campus life seems perfectly fine!</p>
+            <a href="{{ url_for('submit_complaint') }}" class="btn btn-primary mt-4">Lodge Your First Complaint</a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

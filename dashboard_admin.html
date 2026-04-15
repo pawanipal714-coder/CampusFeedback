@@ -1,0 +1,133 @@
+{% extends 'base.html' %}
+{% block title %}Admin Dashboard - CampusFeedback{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="flex justify-between items-center mb-8">
+        <h2>Administration Dashboard</h2>
+    </div>
+
+    <!-- Stats -->
+    <div class="grid md:grid-cols-3 gap-6 mb-8">
+        <div class="glass-card stat-card" style="padding: 1.5rem;">
+            <div class="stat-icon"><i class="fa-solid fa-layer-group"></i></div>
+            <div class="stat-content">
+                <h3>{{ total }}</h3>
+                <p>Total</p>
+            </div>
+        </div>
+        <div class="glass-card stat-card" style="padding: 1.5rem;">
+            <div class="stat-icon" style="color: var(--warning);"><i class="fa-solid fa-hourglass-half"></i></div>
+            <div class="stat-content">
+                <h3>{{ pending }}</h3>
+                <p>Pending</p>
+            </div>
+        </div>
+        <div class="glass-card stat-card" style="padding: 1.5rem;">
+            <div class="stat-icon" style="color: var(--success);"><i class="fa-solid fa-check-circle"></i></div>
+            <div class="stat-content">
+                <h3>{{ resolved }}</h3>
+                <p>Resolved</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filters -->
+    <div class="mb-4">
+        <form action="{{ url_for('dashboard_admin') }}" method="GET" class="flex gap-4 items-center">
+            <span style="font-weight: 500;">Filter Status:</span>
+            <select name="status" class="form-control" style="width: auto; padding: 0.4rem 1rem;" onchange="this.form.submit()">
+                <option value="All" {% if not status_filter or status_filter == 'All' %}selected{% endif %}>All</option>
+                <option value="Pending" {% if status_filter == 'Pending' %}selected{% endif %}>Pending</option>
+                <option value="In Progress" {% if status_filter == 'In Progress' %}selected{% endif %}>In Progress</option>
+                <option value="Resolved" {% if status_filter == 'Resolved' %}selected{% endif %}>Resolved</option>
+            </select>
+        </form>
+    </div>
+
+    <!-- Table -->
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Date</th>
+                    <th>Priority</th>
+                    <th>Complaint Details</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for complaint in complaints %}
+                <tr>
+                    <td>#{{ complaint.id }}</td>
+                    <td style="font-size: 0.85rem;">{{ complaint.created_at.strftime('%m/%d/%Y') }}</td>
+                    <td><span class="badge badge-{{ complaint.priority|lower }}">{{ complaint.priority }}</span></td>
+                    <td>
+                        <strong style="display: block; margin-bottom: 0.25rem;">{{ complaint.title }}</strong>
+                        <span style="font-size: 0.85rem; color: var(--text-muted);">{{ complaint.category }} | Student #{{ complaint.user_id }}</span>
+                    </td>
+                    <td>
+                        <span class="badge badge-{% if complaint.status == 'Pending' %}pending{% elif complaint.status == 'In Progress' %}progress{% else %}resolved{% endif %}">
+                            {{ complaint.status }}
+                        </span>
+                    </td>
+                    <td>
+                        <button class="btn btn-secondary btn-sm" style="padding: 0.4rem 0.8rem; font-size: 0.85rem;" onclick="openModal('modal-{{ complaint.id }}')">
+                            Update
+                        </button>
+
+                        <!-- Modal for updating -->
+                        <div id="modal-{{ complaint.id }}" style="display: none; position: fixed; inset: 0; z-index: 100; background: rgba(0,0,0,0.5); backdrop-filter: blur(4px); align-items: center; justify-content: center;">
+                            <div class="glass-card" style="width: 100%; max-width: 500px; background: white;">
+                                <div class="flex justify-between items-center mb-4">
+                                    <h3 style="margin:0;">Update Complaint #{{ complaint.id }}</h3>
+                                    <button onclick="closeModal('modal-{{ complaint.id }}')" style="background:none;border:none;cursor:pointer;font-size:1.2rem;"><i class="fa-solid fa-times"></i></button>
+                                </div>
+                                
+                                <p style="font-size: 0.9rem; margin-bottom: 1.5rem; color: var(--text-muted); border-left: 3px solid var(--primary); padding-left: 1rem;">
+                                    "{{ complaint.description }}"
+                                </p>
+
+                                <form action="{{ url_for('update_status', complaint_id=complaint.id) }}" method="POST">
+                                    <div class="form-group">
+                                        <label class="form-label">Change Status</label>
+                                        <select name="status" class="form-control">
+                                            <option value="Pending" {% if complaint.status == 'Pending' %}selected{% endif %}>Pending</option>
+                                            <option value="In Progress" {% if complaint.status == 'In Progress' %}selected{% endif %}>In Progress</option>
+                                            <option value="Resolved" {% if complaint.status == 'Resolved' %}selected{% endif %}>Resolved</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="form-label">Resolution Notes (Optional)</label>
+                                        <textarea name="resolution_notes" class="form-control" style="min-height: 80px;" placeholder="Add remarks for the student...">{{ complaint.resolution_notes or '' }}</textarea>
+                                    </div>
+                                    <div class="flex justify-between mt-4">
+                                        <button type="button" class="btn btn-secondary" onclick="closeModal('modal-{{ complaint.id }}')">Cancel</button>
+                                        <button type="submit" class="btn btn-primary">Save Changes</button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="6" class="text-center" style="padding: 3rem;">No complaints match this criteria.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+    function openModal(id) {
+        document.getElementById(id).style.display = 'flex';
+    }
+    function closeModal(id) {
+        document.getElementById(id).style.display = 'none';
+    }
+</script>
+{% endblock %}

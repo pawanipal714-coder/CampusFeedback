@@ -1,0 +1,98 @@
+{% extends 'base.html' %}
+{% block title %}CampusFeedback - Smart Complaint Management{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section style="padding: 4rem 0; text-align: center;">
+    <div class="container">
+        <h1 style="font-size: 3.5rem; background: linear-gradient(to right, var(--primary), var(--secondary)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 1.5rem;">
+            Redefining Campus Transparency.
+        </h1>
+        <p style="font-size: 1.25rem; max-width: 600px; margin: 0 auto 2.5rem auto;">
+            A smart, AI-driven complaint management system designed to make campus life seamless. Submit issues, track resolutions, and ensure your voice is heard instantly.
+        </p>
+        
+        <div style="display: flex; gap: 1rem; justify-content: center;">
+            <a href="#login-section" class="btn btn-primary" style="padding: 1rem 2rem; font-size: 1.1rem;">Get Started <i class="fa-solid fa-arrow-right"></i></a>
+            <a href="#features" class="btn btn-secondary" style="padding: 1rem 2rem; font-size: 1.1rem;">Learn More</a>
+        </div>
+    </div>
+</section>
+
+<!-- Features Section -->
+<section id="features" style="padding: 4rem 0;">
+    <div class="container">
+        <h2 class="text-center mb-8">Why CampusFeedback?</h2>
+        <div class="grid md:grid-cols-3 gap-6">
+            <div class="glass-card text-center">
+                <div style="font-size: 2.5rem; color: var(--primary); margin-bottom: 1rem;"><i class="fa-solid fa-bolt"></i></div>
+                <h3>AI Prioritization</h3>
+                <p>Our smart system automatically categorizes and prioritizes issues to ensure critical problems are addressed instantly.</p>
+            </div>
+            <div class="glass-card text-center">
+                <div style="font-size: 2.5rem; color: var(--secondary); margin-bottom: 1rem;"><i class="fa-solid fa-eye"></i></div>
+                <h3>Total Transparency</h3>
+                <p>Track your complaints in real-time. No more black-box physical forms or unanswered emails.</p>
+            </div>
+            <div class="glass-card text-center">
+                <div style="font-size: 2.5rem; color: var(--success); margin-bottom: 1rem;"><i class="fa-solid fa-chart-line"></i></div>
+                <h3>Admin Analytics</h3>
+                <p>Equips campus administration with an organized queue and resolution tracking to handle issues efficiently.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Auth Section -->
+<section id="login-section" style="padding: 4rem 0;">
+    <div class="container" style="max-width: 800px;">
+        <div class="glass text-center" style="border-radius: var(--radius-xl); padding: 3rem;">
+            <h2>Join the Platform</h2>
+            <p>Access your student portal or administration dashboard.</p>
+            
+            <div class="grid md:grid-cols-2 gap-6 mt-8">
+                <!-- Login Form -->
+                <div style="text-align: left; padding: 2rem; background: white; border-radius: var(--radius-lg); box-shadow: var(--shadow-md);">
+                    <h3>Login</h3>
+                    <form action="{{ url_for('login') }}" method="POST">
+                        <div class="form-group">
+                            <label class="form-label" for="login-email">Email Address</label>
+                            <input type="email" id="login-email" name="email" class="form-control" required placeholder="student@college.edu">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="login-password">Password</label>
+                            <input type="password" id="login-password" name="password" class="form-control" required placeholder="Enter password">
+                        </div>
+                        <button type="submit" class="btn btn-primary" style="width: 100%;">Sign In</button>
+                    </form>
+                    <div class="mt-4 text-center" style="font-size: 0.85rem;">
+                        <p><strong>Demo Accounts:</strong><br>
+                        Admin: admin@college.edu / admin123<br>
+                        Student: student@college.edu / student1</p>
+                    </div>
+                </div>
+
+                <!-- Register Form -->
+                <div style="text-align: left; padding: 2rem; background: rgba(255,255,255,0.4); border-radius: var(--radius-lg);">
+                    <h3>New Student?</h3>
+                    <form action="{{ url_for('register') }}" method="POST">
+                        <div class="form-group">
+                            <label class="form-label" for="reg-username">Full Name</label>
+                            <input type="text" id="reg-username" name="username" class="form-control" required placeholder="John Doe">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="reg-email">Email Address</label>
+                            <input type="email" id="reg-email" name="email" class="form-control" required placeholder="john@college.edu">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="reg-password">Password</label>
+                            <input type="password" id="reg-password" name="password" class="form-control" required>
+                        </div>
+                        <button type="submit" class="btn btn-secondary" style="width: 100%;">Create Account</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

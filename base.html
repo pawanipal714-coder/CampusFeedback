@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}CampusFeedback{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <!-- Load an icon font for better aesthetics -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="container nav-content">
+            <a href="{{ url_for('index') }}" class="nav-brand">
+                <i class="fa-solid fa-graduation-cap"></i>
+                CampusFeedback
+            </a>
+            
+            <div class="nav-links">
+                {% if current_user.is_authenticated %}
+                    {% if current_user.role == 'admin' %}
+                        <a href="{{ url_for('dashboard_admin') }}">Admin Dashboard</a>
+                    {% else %}
+                        <a href="{{ url_for('dashboard_student') }}">My Complaints</a>
+                        <a href="{{ url_for('submit_complaint') }}" class="btn btn-primary btn-sm">Lodge Complaint</a>
+                    {% endif %}
+                    <span style="color: var(--text-muted); margin-left: 1rem;">|</span>
+                    <span style="font-weight:600;"><i class="fa-solid fa-user-circle"></i> {{ current_user.username }}</span>
+                    <a href="{{ url_for('logout') }}" class="btn btn-secondary" style="padding: 0.4rem 1rem;">Logout</a>
+                {% else %}
+                    <a href="{{ url_for('index') }}">Home</a>
+                    <a href="{{ url_for('index', _anchor='login-section') }}" class="btn btn-primary">Login / Register</a>
+                {% endif %}
+            </div>
+        </div>
+    </nav>
+
+    <!-- Flash Messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="flash-messages">
+        {% for category, message in messages %}
+          <div class="flash-message {{ category }}">
+            <span>{{ message }}</span>
+            <button onclick="this.parentElement.style.display='none'" style="background:none;border:none;cursor:pointer;color:inherit;"><i class="fa-solid fa-xmark"></i></button>
+          </div>
+        {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    <!-- Main Content -->
+    <main class="main-content">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer style="text-align: center; padding: 2rem 0; color: var(--text-muted); border-top: 1px solid var(--border); background: var(--surface); backdrop-filter: blur(5px);">
+        <p>&copy; 2026 CampusFeedback. All rights reserved.</p>
+    </footer>
+
+</body>
+</html>
